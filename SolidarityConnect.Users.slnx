@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/docs/">
+    <File Path="../../../../../Downloads/HACKATHON 11NETT.pdf" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="SolidarityConnect.Users.API/SolidarityConnect.Users.API.csproj" />
+    <Project Path="SolidarityConnect.Users.Application/SolidarityConnect.Users.Application.csproj" />
+    <Project Path="SolidarityConnect.Users.Domain/SolidarityConnect.Users.Domain.csproj" />
+    <Project Path="SolidarityConnect.Users.Infrastructure/SolidarityConnect.Users.Infrastructure.csproj" />
+    <Project Path="SolidarityConnect.Users.Shared/SolidarityConnect.Users.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="SolidarityConnect.Users.Tests/SolidarityConnect.Users.Tests.csproj" />
+  </Folder>
+</Solution>
