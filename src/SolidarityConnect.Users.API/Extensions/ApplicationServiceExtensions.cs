@@ -7,8 +7,11 @@
     using Microsoft.IdentityModel.Tokens;
     using Microsoft.OpenApi;
     using SolidarityConnect.Users.API.Extensions.SwaggerDocumentation;
+    using SolidarityConnect.Users.Application.Abstractions.Persistence;
+    using SolidarityConnect.Users.Application.Abstractions.Repositories;
     using SolidarityConnect.Users.Domain.Entities;
     using SolidarityConnect.Users.Infrastructure.Connections;
+    using SolidarityConnect.Users.Infrastructure.Repository;
     using SolidarityConnect.Users.Shared.Identity;
     using System.Reflection;
     using System.Security.Claims;
@@ -235,11 +238,11 @@
             });
 
             // Injeção de dependências
-            //services.AddScoped<IRepositoryUoW, RepositoryUoW>();
+            services.AddScoped<IRepositoryUoW, RepositoryUoW>();
 
-            //services.AddScoped<IUnitOfWorkService, UnitOfWorkService>();
+            services.AddScoped<IUnitOfWorkService, UnitOfWorkService>();
 
-            //services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
 
             services.AddScoped<AuthenticationService>();
 

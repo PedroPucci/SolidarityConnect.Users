@@ -84,12 +84,16 @@ namespace SolidarityConnect.Users.API.Extensions.SwaggerDocumentation
                 AddResponses(operation, "401", "Invalid email or password.");
             }
         }
-
         private void AddResponses(OpenApiOperation operation, string statusCode, string description)
         {
+            operation.Responses ??= new OpenApiResponses();
+
             if (!operation.Responses.ContainsKey(statusCode))
             {
-                operation.Responses.Add(statusCode, new OpenApiResponse { Description = description });
+                operation.Responses.Add(statusCode, new OpenApiResponse
+                {
+                    Description = description
+                });
             }
         }
     }
