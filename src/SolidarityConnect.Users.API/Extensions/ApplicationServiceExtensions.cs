@@ -1,6 +1,4 @@
-﻿namespace SolidarityConnect.Users.API.Extensions
-{
-    using Microsoft.AspNetCore.Authentication;
+﻿    using Microsoft.AspNetCore.Authentication;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
@@ -18,6 +16,8 @@
     using System.Text;
     using System.Text.Json.Serialization;
 
+namespace SolidarityConnect.Users.API.Extensions
+{
     public static class ApplicationServiceExtensions
     {
         public static IServiceCollection AddApplicationServices(
@@ -26,9 +26,7 @@
         {
             services.AddEndpointsApiExplorer();
 
-            // Configurações JWT
             var jwtSettings = config.GetSection("JwtSettings");
-
             var issuer = jwtSettings["Issuer"];
             var audience = jwtSettings["Audience"];
             var secretKey = jwtSettings["SecretKey"];
@@ -47,18 +45,14 @@
                     "JWT secret key must contain at least 32 bytes.");
             }
 
-            // Banco de dados
-            var connectionString =
-                config.GetConnectionString("WebApiDatabase")
-                ?? throw new InvalidOperationException(
-                    "Database connection string is not configured.");
+            var connectionString = config.GetConnectionString("WebApiDatabase")
+                ?? throw new InvalidOperationException("Database connection string is not configured.");
 
             services.AddDbContext<DataContext>(options =>
             {
                 options.UseSqlServer(connectionString);
             });
 
-            // ASP.NET Core Identity
             services.AddIdentity<UserEntity, ProfileEntity>(options =>
             {
                 options.Password.RequireDigit = true;
@@ -73,20 +67,12 @@
             .AddDefaultTokenProviders()
             .AddErrorDescriber<CustomIdentityErrorDescriber>();
 
-            // Autenticação JWT
             services.AddAuthentication(options =>
             {
-                options.DefaultScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
-
-                options.DefaultAuthenticateScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
-
-                options.DefaultChallengeScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
-
-                options.DefaultForbidScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
             })
             .AddJwtBearer(options =>
             {
@@ -115,9 +101,7 @@
                     OnChallenge = context =>
                     {
                         context.HandleResponse();
-
-                        context.Response.StatusCode =
-                            StatusCodes.Status401Unauthorized;
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 
                         return context.Response.WriteAsJsonAsync(new
                         {
@@ -128,9 +112,7 @@
 
                     OnForbidden = context =>
                     {
-                        context.Response.StatusCode =
-                            StatusCodes.Status403Forbidden;
-
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
                         return context.Response.WriteAsJsonAsync(new
                         {
                             success = false,
@@ -140,87 +122,68 @@
                 };
             });
 
-            // Autorização
             services.AddAuthorization();
-
-            // Swagger
             services.AddSwaggerGen(options =>
             {
-                var xmlFile =
-                    $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-
-                var xmlPath =
-                    Path.Combine(AppContext.BaseDirectory, xmlFile);
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 
                 options.CustomSchemaIds(type => type.FullName);
-
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
                     Version = "v1",
+                    Title = "API SolidarityConnect.Users",
+                    Description = @"
+                        A API SolidarityConnect.Users é uma solução moderna para gerenciamento de usuários da plataforma Conexão Solidária.
+                        Desenvolvida para o Hackathon da FIAP Pós Tech, promove segurança, solidariedade e transparência.
 
-                    Title = "SolidarityConnect Users API",
+                        Principais Benefícios:
+                        - Cadastro e gerenciamento de doadores.
+                        - Autenticação segura utilizando JWT.
+                        - Controle de acesso baseado em perfis (RBAC).
+                        - Gerenciamento dos perfis GestorONG e Doador.
+                        - Validação de CPF e e-mail.
+                        - Armazenamento seguro de senhas.
+                        - Arquitetura preparada para integração com microsserviços.
 
-                    Description = """
-                    Microsserviço responsável pelo gerenciamento
-                    de usuários da plataforma SolidarityConnect.
+                        Desenvolvida em .NET 10 utilizando Clean Architecture, com foco em segurança, escalabilidade e manutenção.
 
-                    Funcionalidades:
-
-                    - Cadastro de doadores.
-                    - Autenticação e autorização.
-                    - Emissão de tokens JWT.
-                    - Controle de acesso baseado em perfis (RBAC).
-                    - Gerenciamento dos perfis GestorONG e Doador.
-                    - Validação de CPF e e-mail.
-                    - Armazenamento seguro de senhas.
-
-                    Desenvolvido em .NET 10 utilizando Clean Architecture,
-                    com foco em segurança, escalabilidade, manutenção
-                    e desacoplamento entre serviços.
-
-                    Projeto desenvolvido para o Hackathon da FIAP Pós Tech.
-                    """
+                        FIAP Pós Tech - Hackathon Fase 5.
+                        Projeto Conexão Solidária.
+                        "
                 });
 
                 options.OperationFilter<CustomOperationDescriptions>();
 
-                // Segurança JWT no Swagger
                 options.AddSecurityDefinition(
                     "Bearer",
                     new OpenApiSecurityScheme
                     {
                         Name = "Authorization",
-
                         Type = SecuritySchemeType.Http,
-
                         Scheme = "bearer",
-
                         BearerFormat = "JWT",
 
                         In = ParameterLocation.Header,
 
-                        Description =
-                            "Cole apenas o token JWT, sem escrever Bearer."
+                        Description = "Cole apenas o token JWT, sem escrever Bearer."
                     });
 
                 options.AddSecurityRequirement(document =>
                     new OpenApiSecurityRequirement
                     {
-                    {
-                        new OpenApiSecuritySchemeReference(
-                            "Bearer", document),
+                        {
+                            new OpenApiSecuritySchemeReference(
+                                "Bearer", document),
 
-                        new List<string>()
-                    }
+                            new List<string>()
+                        }
                     });
 
                 if (File.Exists(xmlPath))
-                {
                     options.IncludeXmlComments(xmlPath);
-                }
             });
 
-            // Configurações CORS
             var allowedOrigins =
                 config.GetSection("Cors:AllowedOrigins")
                     .Get<string[]>()
@@ -237,16 +200,11 @@
                 });
             });
 
-            // Injeção de dependências
             services.AddScoped<IRepositoryUoW, RepositoryUoW>();
-
             services.AddScoped<IUnitOfWorkService, UnitOfWorkService>();
-
             services.AddScoped<IUserRepository, UserRepository>();
-
             services.AddScoped<AuthenticationService>();
 
-            // Configurações de serialização JSON
             services.AddControllers()
                 .AddJsonOptions(options =>
                 {
