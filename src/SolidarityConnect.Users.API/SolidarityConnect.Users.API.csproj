@@ -40,10 +40,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Messaging\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\SolidarityConnect.Users.Application\SolidarityConnect.Users.Application.csproj" />
     <ProjectReference Include="..\SolidarityConnect.Users.Infrastructure\SolidarityConnect.Users.Infrastructure.csproj" />
   </ItemGroup>
