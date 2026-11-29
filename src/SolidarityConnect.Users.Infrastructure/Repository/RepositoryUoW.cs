@@ -26,9 +26,7 @@ namespace SolidarityConnect.Users.Infrastructure.Repository
             get
             {
                 if (_userEntityRepository is null)
-                {
                     _userEntityRepository = new UserRepository(_context, _userManager);
-                }
                 return _userEntityRepository;
             }
         }
@@ -59,9 +57,7 @@ namespace SolidarityConnect.Users.Infrastructure.Repository
         protected virtual void Dispose(bool disposing)
         {
             if (!_disposed && disposing)
-            {
                 _context.Dispose();
-            }
             _disposed = true;
         }
 

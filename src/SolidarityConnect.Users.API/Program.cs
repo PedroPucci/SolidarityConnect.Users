@@ -63,19 +63,11 @@ app.Run();
 static async Task ApplyMigrationsAsync(WebApplication app)
 {
     const int maximumAttempts = 10;
-
-    var delayBetweenAttempts =
-        TimeSpan.FromSeconds(5);
-
+    var delayBetweenAttempts = TimeSpan.FromSeconds(5);
     using var scope = app.Services.CreateScope();
-
     var services = scope.ServiceProvider;
-
-    var logger =
-        services.GetRequiredService<ILogger<Program>>();
-
-    var context =
-        services.GetRequiredService<DataContext>();
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    var context = services.GetRequiredService<DataContext>();
 
     for (var attempt = 1; attempt <= maximumAttempts; attempt++)
     {
@@ -87,10 +79,7 @@ static async Task ApplyMigrationsAsync(WebApplication app)
                 maximumAttempts);
 
             await context.Database.MigrateAsync();
-
-            logger.LogInformation(
-                "Database migrations applied successfully.");
-
+            logger.LogInformation("Database migrations applied successfully.");
             return;
         }
         catch (Exception exception)

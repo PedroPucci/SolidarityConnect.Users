@@ -40,10 +40,7 @@ namespace SolidarityConnect.Users.API.Extensions
             }
 
             if (Encoding.UTF8.GetByteCount(secretKey) < 32)
-            {
-                throw new InvalidOperationException(
-                    "JWT secret key must contain at least 32 bytes.");
-            }
+                throw new InvalidOperationException("JWT secret key must contain at least 32 bytes.");
 
             var connectionString = config.GetConnectionString("WebApiDatabase")
                 ?? throw new InvalidOperationException("Database connection string is not configured.");
@@ -163,9 +160,7 @@ namespace SolidarityConnect.Users.API.Extensions
                         Type = SecuritySchemeType.Http,
                         Scheme = "bearer",
                         BearerFormat = "JWT",
-
                         In = ParameterLocation.Header,
-
                         Description = "Cole apenas o token JWT, sem escrever Bearer."
                     });
 

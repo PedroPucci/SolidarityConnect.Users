@@ -45,26 +45,18 @@ namespace SolidarityConnect.Users.Application.Services
 
                 if (string.IsNullOrWhiteSpace(createUserRequestDto.Role))
                 {
-                    const string message =
-                        "'Role' can not be null or empty!";
-
+                    const string message = "'Role' can not be null or empty!";
                     Log.Information(message);
-
                     return Result<UserEntity>.Error(message);
                 }
 
                 var role = createUserRequestDto.Role.Trim();
-
-                var roleExists =
-                    await _roleManager.RoleExistsAsync(role);
+                var roleExists = await _roleManager.RoleExistsAsync(role);
 
                 if (!roleExists)
                 {
-                    const string message =
-                        "Invalid role. Use only: Administrator or Usuario.";
-
+                    const string message = "Invalid role. Use only: Administrator or Usuario.";
                     Log.Information(message);
-
                     return Result<UserEntity>.Error(message);
                 }
 
@@ -90,7 +82,6 @@ namespace SolidarityConnect.Users.Application.Services
                             error => error.Description));
 
                     await transaction.RollbackAsync();
-
                     Log.Information(errors);
 
                     return Result<UserEntity>.Error(errors);
@@ -109,26 +100,19 @@ namespace SolidarityConnect.Users.Application.Services
                             error => error.Description));
 
                     await transaction.RollbackAsync();
-
                     Log.Information(errors);
 
                     return Result<UserEntity>.Error(errors);
                 }
 
                 await transaction.CommitAsync();
-
-                Log.Information(
-                    LogMessages.AddUserSuccess(userEntity));
-
+                Log.Information(LogMessages.AddUserSuccess(userEntity));
                 return Result<UserEntity>.Ok(userEntity);
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-
-                Log.Error(
-                    LogMessages.AddUserError(ex));
-
+                Log.Error(LogMessages.AddUserError(ex));
                 throw;
             }
         }

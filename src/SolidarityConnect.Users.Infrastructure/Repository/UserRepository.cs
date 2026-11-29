@@ -22,7 +22,6 @@ namespace SolidarityConnect.Users.Infrastructure.Repository
         public async Task<UserEntity> Add(UserEntity userEntity, string password)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
-
             var result = await _userManager.CreateAsync(userEntity, password);
 
             if (!result.Succeeded)
