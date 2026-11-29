@@ -10,6 +10,7 @@
     <Project Path="src/SolidarityConnect.Users.Shared/SolidarityConnect.Users.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="SolidarityConnect.Users.Bdd/SolidarityConnect.Users.Bdd.csproj" Id="ec38c750-ae69-4322-b709-d8e0f75f75c9" />
     <Project Path="tests/SolidarityConnect.Users.Tests/SolidarityConnect.Users.Tests.csproj" />
   </Folder>
 </Solution>

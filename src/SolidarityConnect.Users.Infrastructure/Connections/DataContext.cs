@@ -11,7 +11,6 @@ namespace SolidarityConnect.Users.Infrastructure.Connections
         {
         }
 
-        public DbSet<UserEntity> Users { get; set; }
         public DbSet<ProfileEntity> Profiles { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
