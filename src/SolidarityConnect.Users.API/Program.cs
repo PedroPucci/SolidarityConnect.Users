@@ -33,6 +33,13 @@ if (app.Environment.IsDevelopment())
             "/swagger/v1/swagger.json",
             "SolidarityConnect Users API v1");
     });
+
+    app.UseReDoc(options =>
+    {
+        options.DocumentTitle = "SolidarityConnect Users API Documentation";
+        options.SpecUrl = "/swagger/v1/swagger.json";
+        options.RoutePrefix = "api-docs";
+    });
 }
 
 app.UseRouting();
