@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/docs/">
-    <File Path="../../../../../Downloads/HACKATHON 11NETT.pdf" />
+    <File Path="docs/Especificação do projeto.pdf" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/SolidarityConnect.Users.API/SolidarityConnect.Users.API.csproj" />
