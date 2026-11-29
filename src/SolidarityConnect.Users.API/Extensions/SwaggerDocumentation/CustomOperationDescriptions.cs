@@ -15,7 +15,7 @@ namespace SolidarityConnect.Users.API.Extensions.SwaggerDocumentation
             var routeHandlers = new Dictionary<string, Action>(StringComparer.OrdinalIgnoreCase)
             {
                 { "users",               () => HandleUsersOperations(operation, context) },
-                { "auth",               () => HandleAuthOperations(operation, context) }
+                { "auth",                () => HandleAuthOperations(operation, context) }
 
             };
 
@@ -37,21 +37,40 @@ namespace SolidarityConnect.Users.API.Extensions.SwaggerDocumentation
 
             if (method == "POST")
             {
-                operation.Summary = "Create a new User.";
-                operation.Description = "This endpoint allows you to create a new User by providing the necessary details.";
-                AddResponses(operation, "200", "The User was successfully created.");
+                if (path.Contains("forgot-password"))
+                {
+                    operation.Summary = "Request password recovery.";
+                    operation.Description = "This endpoint allows the user to request password recovery by providing their registered email.";
+                    AddResponses(operation, "200", "Password recovery requested successfully.");
+                    AddResponses(operation, "400", "Invalid request data.");
+                    AddResponses(operation, "501", "Password recovery is not implemented yet.");
+                }
+                else if (path.Contains("reset-password"))
+                {
+                    operation.Summary = "Reset user password.";
+                    operation.Description = "This endpoint allows the user to reset their password by providing a valid recovery token and a new password.";
+                    AddResponses(operation, "200", "Password successfully reset.");
+                    AddResponses(operation, "400", "Invalid recovery token or password.");
+                    AddResponses(operation, "501", "Password reset is not implemented yet.");
+                }
+                else
+                {
+                    operation.Summary = "Create a new User.";
+                    operation.Description = "This endpoint allows you to create a new User by providing the necessary details.";
+                    AddResponses(operation, "200", "The User was successfully created.");
+                }
             }
             else if (method == "PUT")
             {
                 operation.Summary = "Update an existing User.";
                 operation.Description = "This endpoint allows you to update an existing User by providing the necessary details.";
-                AddResponses(operation, "200", "The User was successfully updated.");
+                AddResponses(operation, "204", "The User was successfully updated.");
             }
             else if (method == "DELETE")
             {
                 operation.Summary = "Delete an existing User.";
                 operation.Description = "This endpoint allows you to delete an existing User by providing the ID.";
-                AddResponses(operation, "200", "The User was successfully deleted.");
+                AddResponses(operation, "204", "The User was successfully deleted.");
                 AddResponses(operation, "404", "User not found. Please verify the ID.");
             }
             else if (method == "GET")

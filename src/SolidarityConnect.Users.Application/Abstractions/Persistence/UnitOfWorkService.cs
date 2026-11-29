@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using SolidarityConnect.Users.Application.Abstractions.Messaging;
 using SolidarityConnect.Users.Application.Services;
 using SolidarityConnect.Users.Domain.Entities;
 

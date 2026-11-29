@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Serilog;
-using SolidarityConnect.Users.Application.Abstractions.Messaging;
 using SolidarityConnect.Users.Application.Abstractions.Persistence;
 using SolidarityConnect.Users.Application.Abstractions.Services;
 using SolidarityConnect.Users.Application.Contracts.Dto;
