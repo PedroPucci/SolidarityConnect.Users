@@ -18,6 +18,12 @@ namespace SolidarityConnect.Users.Shared.Logging
         public static string MissingLoginCredentials() =>
             "Email and password are required.";
 
+        public static string InvalidRole() =>
+            "Role can not be null or empty!.";
+
+        public static string InvalidCorrectRoles() =>
+            "Invalid role. Use only: GestorONG e Doador...";
+
         #endregion
 
         #region User Validation

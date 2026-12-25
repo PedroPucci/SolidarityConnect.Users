@@ -1,20 +1,23 @@
-﻿    using Microsoft.AspNetCore.Authentication;
-    using Microsoft.AspNetCore.Authentication.JwtBearer;
-    using Microsoft.AspNetCore.Identity;
-    using Microsoft.EntityFrameworkCore;
-    using Microsoft.IdentityModel.Tokens;
-    using Microsoft.OpenApi;
-    using SolidarityConnect.Users.API.Extensions.SwaggerDocumentation;
-    using SolidarityConnect.Users.Application.Abstractions.Persistence;
-    using SolidarityConnect.Users.Application.Abstractions.Repositories;
-    using SolidarityConnect.Users.Domain.Entities;
-    using SolidarityConnect.Users.Infrastructure.Connections;
-    using SolidarityConnect.Users.Infrastructure.Repository;
-    using SolidarityConnect.Users.Shared.Identity;
-    using System.Reflection;
-    using System.Security.Claims;
-    using System.Text;
-    using System.Text.Json.Serialization;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using SolidarityConnect.Users.API.Extensions.SwaggerDocumentation;
+using SolidarityConnect.Users.Application.Abstractions.Persistence;
+using SolidarityConnect.Users.Application.Abstractions.Repositories;
+using SolidarityConnect.Users.Application.Contracts.Dto;
+using SolidarityConnect.Users.Application.Validators;
+using SolidarityConnect.Users.Domain.Entities;
+using SolidarityConnect.Users.Infrastructure.Connections;
+using SolidarityConnect.Users.Infrastructure.Repository;
+using SolidarityConnect.Users.Shared.Identity;
+using System.Reflection;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json.Serialization;
 
 namespace SolidarityConnect.Users.API.Extensions
 {
@@ -199,6 +202,7 @@ namespace SolidarityConnect.Users.API.Extensions
             services.AddScoped<IUnitOfWorkService, UnitOfWorkService>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<AuthenticationService>();
+            services.AddScoped<IValidator<CreateUserRequestDto>, UserRequestValidator>();
 
             services.AddControllers()
                 .AddJsonOptions(options =>

@@ -35,9 +35,7 @@ namespace SolidarityConnect.Users.API.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> Update(
-            [FromRoute] string id,
-            [FromBody] UpdateUserRequestDto updateUserRequest)
+        public async Task<IActionResult> Update([FromRoute] string id, [FromBody] UpdateUserRequestDto updateUserRequest)
         {
             var result = await _uow.UserService.Update(id, updateUserRequest);
 

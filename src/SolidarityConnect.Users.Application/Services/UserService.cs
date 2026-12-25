@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore.Storage;
 using Serilog;
 using SolidarityConnect.Users.Application.Abstractions.Persistence;
 using SolidarityConnect.Users.Application.Abstractions.Services;
 using SolidarityConnect.Users.Application.Contracts.Dto;
-using SolidarityConnect.Users.Application.Validators;
+using FluentValidation;
 using SolidarityConnect.Users.Domain.Common;
 using SolidarityConnect.Users.Domain.Entities;
 using SolidarityConnect.Users.Shared.Logging;
@@ -15,95 +16,43 @@ namespace SolidarityConnect.Users.Application.Services
         private readonly IRepositoryUoW _repositoryUoW;
         private readonly UserManager<UserEntity> _userManager;
         private readonly RoleManager<ProfileEntity> _roleManager;
+        private readonly IValidator<CreateUserRequestDto> _userRequestValidator;
 
         public UserService(
             IRepositoryUoW repositoryUoW,
             UserManager<UserEntity> userManager,
-            RoleManager<ProfileEntity> roleManager)
+            RoleManager<ProfileEntity> roleManager,
+            IValidator<CreateUserRequestDto> userRequestValidator)
         {
             _repositoryUoW = repositoryUoW;
             _userManager = userManager;
             _roleManager = roleManager;
+            _userRequestValidator = userRequestValidator;
         }
 
         public async Task<Result<UserEntity>> Add(CreateUserRequestDto createUserRequestDto)
         {
+            var validationResult = await IsValidUserRequest(createUserRequestDto);
+            if (!validationResult.Success)
+                return Result<UserEntity>.Error(validationResult.Message);
+
+            var roleValidationResult = await IsValidRole(createUserRequestDto.Role);
+            if (!roleValidationResult.Success)
+                return Result<UserEntity>.Error(roleValidationResult.Message);
+
+            var role = createUserRequestDto.Role!.Trim();
+            var userEntity = CreateUserEntity(createUserRequestDto);
             using var transaction = _repositoryUoW.BeginTransaction();
 
             try
             {
-                var validationResult =
-                    await IsValidUserRequest(createUserRequestDto);
-
-                if (!validationResult.Success)
-                {
-                    Log.Information(validationResult.Message);
-
-                    return Result<UserEntity>.Error(
-                        validationResult.Message);
-                }
-
-                if (string.IsNullOrWhiteSpace(createUserRequestDto.Role))
-                {
-                    const string message = "'Role' can not be null or empty!";
-                    Log.Information(message);
-                    return Result<UserEntity>.Error(message);
-                }
-
-                var role = createUserRequestDto.Role.Trim();
-                var roleExists = await _roleManager.RoleExistsAsync(role);
-
-                if (!roleExists)
-                {
-                    const string message = "Invalid role. Use only: Administrator or Usuario.";
-                    Log.Information(message);
-                    return Result<UserEntity>.Error(message);
-                }
-
-                var userEntity = new UserEntity
-                {
-                    Email = createUserRequestDto.Email,
-                    Name = createUserRequestDto.Name,
-                    UserName = createUserRequestDto.Email,
-                    CreateDate = DateTime.UtcNow,
-                    IsActive = true
-                };
-
-                var createResult =
-                    await _userManager.CreateAsync(
-                        userEntity,
-                        createUserRequestDto.Password!);
-
+                var createResult = await _userManager.CreateAsync(userEntity, createUserRequestDto.Password!);
                 if (!createResult.Succeeded)
-                {
-                    var errors = string.Join(
-                        " ",
-                        createResult.Errors.Select(
-                            error => error.Description));
+                    return await HandleIdentityError(createResult, transaction);
 
-                    await transaction.RollbackAsync();
-                    Log.Information(errors);
-
-                    return Result<UserEntity>.Error(errors);
-                }
-
-                var roleResult =
-                    await _userManager.AddToRoleAsync(
-                        userEntity,
-                        role);
-
+                var roleResult = await _userManager.AddToRoleAsync(userEntity, role);
                 if (!roleResult.Succeeded)
-                {
-                    var errors = string.Join(
-                        " ",
-                        roleResult.Errors.Select(
-                            error => error.Description));
-
-                    await transaction.RollbackAsync();
-                    Log.Information(errors);
-
-                    return Result<UserEntity>.Error(errors);
-                }
+                    return await HandleIdentityError(roleResult, transaction);
 
                 await transaction.CommitAsync();
                 Log.Information(LogMessages.AddUserSuccess(userEntity));
@@ -247,16 +196,57 @@ namespace SolidarityConnect.Users.Application.Services
 
         private async Task<Result<CreateUserRequestDto>> IsValidUserRequest(CreateUserRequestDto createUserRequestDto)
         {
-            var requestValidator = await new UserRequestValidator().ValidateAsync(createUserRequestDto);
+            var requestValidator = await _userRequestValidator.ValidateAsync(createUserRequestDto);
 
             if (!requestValidator.IsValid)
             {
                 string errorMessage = string.Join(" ", requestValidator.Errors.Select(e => e.ErrorMessage));
                 errorMessage = errorMessage.Replace(Environment.NewLine, "");
+                Log.Information(errorMessage);
                 return Result<CreateUserRequestDto>.Error(errorMessage);
             }
 
             return Result<CreateUserRequestDto>.Ok();
+        }
+
+        private async Task<Result<string>> IsValidRole(string? role)
+        {
+            if (string.IsNullOrWhiteSpace(role))
+            {
+                Log.Information(LogMessages.InvalidRole());
+                return Result<string>.Error(LogMessages.InvalidRole());
+            }
+
+            role = role.Trim();
+            var roleExists = await _roleManager.RoleExistsAsync(role);
+
+            if (!roleExists)
+            {
+                Log.Information(LogMessages.InvalidCorrectRoles());
+                return Result<string>.Error(LogMessages.InvalidCorrectRoles());
+            }
+
+            return Result<string>.Ok(role);
+        }
+
+        private async Task<Result<UserEntity>> HandleIdentityError(IdentityResult identityResult, IDbContextTransaction transaction)
+        {
+            var errors = string.Join(" ", identityResult.Errors.Select(error => error.Description));
+            await transaction.RollbackAsync();
+            Log.Information(errors);
+            return Result<UserEntity>.Error(errors);
+        }
+
+        private static UserEntity CreateUserEntity(CreateUserRequestDto createUserRequestDto)
+        {
+            return new UserEntity
+            {
+                Email = createUserRequestDto.Email,
+                Name = createUserRequestDto.Name,
+                UserName = createUserRequestDto.Email,
+                CreateDate = DateTime.UtcNow,
+                IsActive = true
+            };
         }
     }
 }
