@@ -83,6 +83,7 @@ namespace SolidarityConnect.Users.Tests.Services
         {
             // Arrange
             var request = CreateValidRequest();
+            var beforeCreation = DateTime.UtcNow;
 
             // Act
             var result = await _userService.Add(request);
@@ -93,7 +94,10 @@ namespace SolidarityConnect.Users.Tests.Services
             Assert.Equal(request.Email, result.Data.Email);
             Assert.Equal(request.Name, result.Data.Name);
             Assert.Equal(request.Email, result.Data.UserName);
-            Assert.True(result.Data.IsActive);
+
+            Assert.NotNull(result.Data.CreateDate);
+            Assert.InRange(result.Data.CreateDate.Value, beforeCreation, DateTime.UtcNow);
+            Assert.Null(result.Data.ModificationDate);
 
             _userManagerMock.Verify(x => x.CreateAsync(
                 It.IsAny<UserEntity>(),
@@ -326,8 +330,7 @@ namespace SolidarityConnect.Users.Tests.Services
                 Name = "Pedro Silva",
                 Email = "pedro@example.com",
                 Password = "Password@123",
-                Role = "Doador",
-                IsActive = true
+                Role = "Doador"
             };
         }
     }
