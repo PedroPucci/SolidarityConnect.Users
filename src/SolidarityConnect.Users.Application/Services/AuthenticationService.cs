@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using SolidarityConnect.Users.Application.Abstractions.Persistence;
@@ -17,37 +18,37 @@ namespace SolidarityConnect.Users.Application.Services
     {
         private readonly IRepositoryUoW _repositoryUoW;
         private readonly UserManager<UserEntity> _userManager;
+        private readonly IValidator<UserForAuthenticationDTO> _authenticationRequestValidator;
 
         public AuthenticationService(
-          IRepositoryUoW repositoryUoW,
-          UserManager<UserEntity> userManager)
+            IRepositoryUoW repositoryUoW,
+            UserManager<UserEntity> userManager,
+            IValidator<UserForAuthenticationDTO> authenticationRequestValidator)
         {
             _repositoryUoW = repositoryUoW;
             _userManager = userManager;
+            _authenticationRequestValidator = authenticationRequestValidator;
         }
 
         public async Task<Result<string>> Login(UserForAuthenticationDTO userEntity)
-        {
-            if (string.IsNullOrWhiteSpace(userEntity.Email) || string.IsNullOrWhiteSpace(userEntity.Password))
-            {
-                Log.Warning(LogMessages.InvalidLoginInputs());
-                return Result<string>.Error("Email and password are required.");
-            }
+        {            
+            var validationResult = await IsValidAuthenticationRequest(userEntity);
+            if (!validationResult.Success)
+                return Result<string>.Error(validationResult.Message);
 
-            var response = await _repositoryUoW.UserRepository.GetByEmail(userEntity.Email);
-
+            var message = LogMessages.InvalidLoginInputs();
+            var response = await _repositoryUoW.UserRepository.GetByEmail(userEntity.Email!);
             if (response is null)
             {
-                Log.Warning(LogMessages.InvalidLoginInputs());
-                return Result<string>.Error("Invalid email or password.");
+                Log.Warning(message);
+                return Result<string>.Error(message);
             }
 
-            var isPasswordValid = await _repositoryUoW.UserRepository.CheckPassword(response, userEntity.Password);
-
+            var isPasswordValid = await _repositoryUoW.UserRepository.CheckPassword(response, userEntity.Password!);
             if (!isPasswordValid)
             {
-                Log.Warning(LogMessages.InvalidUserInputs());
-                return Result<string>.Error("Invalid email or password.");
+                Log.Warning(message);
+                return Result<string>.Error(message);
             }
 
             var token = await CreateAccessTokenAsync(response);
@@ -102,6 +103,21 @@ namespace SolidarityConnect.Users.Application.Services
             }
 
             return claims;
+        }
+
+        private async Task<Result<UserForAuthenticationDTO>> IsValidAuthenticationRequest(UserForAuthenticationDTO userEntity)
+        {
+            var requestValidator = await _authenticationRequestValidator.ValidateAsync(userEntity);
+
+            if (!requestValidator.IsValid)
+            {
+                string errorMessage = string.Join(" ", requestValidator.Errors.Select(e => e.ErrorMessage));
+                errorMessage = errorMessage.Replace(Environment.NewLine, "");
+                Log.Warning(errorMessage);
+                return Result<UserForAuthenticationDTO>.Error(errorMessage);
+            }
+
+            return Result<UserForAuthenticationDTO>.Ok();
         }
     }
 }

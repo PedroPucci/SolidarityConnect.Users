@@ -16,7 +16,6 @@ namespace SolidarityConnect.Users.API.Extensions.SwaggerDocumentation
             {
                 { "users",               () => HandleUsersOperations(operation, context) },
                 { "auth",                () => HandleAuthOperations(operation, context) }
-
             };
 
             foreach (var kv in routeHandlers

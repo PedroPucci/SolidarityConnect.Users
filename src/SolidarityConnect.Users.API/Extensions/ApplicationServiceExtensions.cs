@@ -203,6 +203,7 @@ namespace SolidarityConnect.Users.API.Extensions
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<AuthenticationService>();
             services.AddScoped<IValidator<CreateUserRequestDto>, UserRequestValidator>();
+            services.AddScoped<IValidator<UserForAuthenticationDTO>, AuthenticationRequestValidator>();
 
             services.AddControllers()
                 .AddJsonOptions(options =>

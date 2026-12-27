@@ -16,17 +16,7 @@ namespace SolidarityConnect.Users.Application.Abstractions.Persistence
         private UserService? userService;
         private AuthenticationService? authenticationService;
 
-        public UnitOfWorkService(
-            IRepositoryUoW repositoryUoW,
-            UserManager<UserEntity> userManager,
-            RoleManager<ProfileEntity> roleManager,
-            IValidator<CreateUserRequestDto> userRequestValidator)
-        {
-            _repositoryUoW = repositoryUoW;
-            _userManager = userManager;
-            _roleManager = roleManager;
-            _userRequestValidator = userRequestValidator;
-        }
+        private readonly IValidator<UserForAuthenticationDTO> _authenticationRequestValidator;
 
         public UserService UserService
         {
@@ -50,7 +40,9 @@ namespace SolidarityConnect.Users.Application.Abstractions.Persistence
                 if (authenticationService is null)
                     authenticationService = new AuthenticationService(
                         _repositoryUoW,
-                        _userManager);
+                        _userManager,
+                        _authenticationRequestValidator);
+
                 return authenticationService;
             }
         }

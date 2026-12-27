@@ -23,14 +23,13 @@ namespace SolidarityConnect.Users.API.Controllers
         public async Task<IActionResult> Add([FromBody] CreateUserRequestDto createUserRequestDto)
         {
             var result = await _uow.UserService.Add(createUserRequestDto);
-
             if (!result.Success)
                 return BadRequest(result);
 
             return Ok(result);
         }
 
-        [Authorize(Roles = "GestorONG")]
+        [AllowAnonymous]
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -38,7 +37,6 @@ namespace SolidarityConnect.Users.API.Controllers
         public async Task<IActionResult> Update([FromRoute] string id, [FromBody] UpdateUserRequestDto updateUserRequest)
         {
             var result = await _uow.UserService.Update(id, updateUserRequest);
-
             if (!result.Success)
                 return NotFound(result);
 
@@ -52,7 +50,6 @@ namespace SolidarityConnect.Users.API.Controllers
         public async Task<IActionResult> Delete([FromRoute] string id)
         {
             var result = await _uow.UserService.Delete(id);
-
             if (!result.Success)
                 return NotFound(result);
 
@@ -75,7 +72,6 @@ namespace SolidarityConnect.Users.API.Controllers
         public async Task<IActionResult> GetById([FromRoute] string id)
         {
             var result = await _uow.UserService.GetById(id);
-
             if (!result.Success)
                 return NotFound(result);
 
@@ -90,7 +86,6 @@ namespace SolidarityConnect.Users.API.Controllers
         public IActionResult ForgotPassword()
         {
             // TODO: Implementar solicitação de recuperação de senha.
-
             return StatusCode(StatusCodes.Status501NotImplemented);
         }
 
@@ -102,7 +97,6 @@ namespace SolidarityConnect.Users.API.Controllers
         public IActionResult ResetPassword()
         {
             // TODO: Implementar redefinição de senha.
-
             return StatusCode(StatusCodes.Status501NotImplemented);
         }
     }
