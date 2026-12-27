@@ -46,10 +46,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Services\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\src\SolidarityConnect.Users.Application\SolidarityConnect.Users.Application.csproj" />
     <ProjectReference Include="..\..\src\SolidarityConnect.Users.Infrastructure\SolidarityConnect.Users.Infrastructure.csproj" />
   </ItemGroup>
